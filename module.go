@@ -1,4 +1,4 @@
-package template
+package transip
 
 import (
 	"path/filepath"
@@ -8,7 +8,7 @@ import (
 	"github.com/caddyserver/caddy/v2/caddyconfig/caddyfile"
 	"github.com/libdns/transip"
 	"github.com/libdns/transip/client"
-	"github.com/pbergman/provider"
+	"github.com/pbergman/http-client-utils"
 	"go.uber.org/zap"
 )
 
@@ -53,6 +53,9 @@ func (p *Provider) Provision(ctx caddy.Context) error {
 //		debug_level 		<debug level for client 0, 1, 2 or 3>
 //		expiration_time     <specifies the time-to-live for an authentication token>
 //		not_global_key      <set to true to generate keys that are restricted to clients with IP addresses>
+//		retry_codes			<http status codes on which we should do a retry>
+//		max_attempts		<max reties before failing>
+//		user_agent			<custom user agent>
 //	}
 func (p *Provider) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
 	for d.Next() {
@@ -98,13 +101,53 @@ func (p *Provider) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
 				if d.NextArg() {
 					return d.ArgErr()
 				}
+			case "max_attempts":
+
+				if d.NextArg() {
+
+					val, err := strconv.Atoi(d.Val())
+
+					if err != nil {
+						return d.Errf("failed to parse max attempts: %v", err)
+					}
+
+					p.Provider.MaxAttempts = val
+				}
+
+				if d.NextArg() {
+					return d.ArgErr()
+				}
+
+			case "retry_codes":
+
+				p.Provider.RetryCodes = make([]int, 0)
+
+				for d.NextArg() {
+					val, err := strconv.Atoi(d.Val())
+
+					if err != nil {
+						return d.Errf("failed to parse max attempts: %v", err)
+					}
+
+					p.Provider.RetryCodes = append(p.Provider.RetryCodes, val)
+				}
+
+			case "user_agent":
+
+				if d.NextArg() {
+					p.Provider.UserAgent = d.Val()
+				}
+
+				if d.NextArg() {
+					return d.ArgErr()
+				}
 
 			case "debug_level":
 
 				if d.NextArg() {
 
 					if val, err := strconv.Atoi(d.Val()); err == nil && (val > 0 && val < 4) {
-						p.Provider.DebugLevel = provider.OutputLevel(val)
+						p.Provider.DebugLevel = clientutils.OutputLevel(val)
 					}
 				}
 

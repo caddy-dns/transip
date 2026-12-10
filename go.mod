@@ -1,11 +1,11 @@
-module github.com/caddy-dns/transip
+module github.com/caddy-dns/transip/v2
 
-go 1.25
+go 1.25.6
 
 require (
 	github.com/caddyserver/caddy/v2 v2.10.2
-	github.com/libdns/transip v1.1.2
-	github.com/pbergman/provider v1.1.1
+	github.com/libdns/transip v1.2.0
+	github.com/pbergman/http-client-utils v0.2.0
 	go.uber.org/zap v1.27.1
 )
 
@@ -20,6 +20,7 @@ require (
 	github.com/mholt/acmez/v3 v3.1.4 // indirect
 	github.com/miekg/dns v1.1.72 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
+	github.com/pbergman/libdns-provider v0.1.1 // indirect
 	github.com/prometheus/client_golang v1.23.2 // indirect
 	github.com/prometheus/client_model v0.6.2 // indirect
 	github.com/prometheus/common v0.67.5 // indirect
